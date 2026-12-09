@@ -1,0 +1,18 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Each signed-in user can access only their own TSY Diary data document.
+    match /users/{userId}/appData/vehicleDiary {
+      allow get, create, update: if request.auth != null
+                                 && request.auth.uid == userId;
+      allow delete: if false;
+    }
+
+    // Deny every other document unless a separate rule is added intentionally.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
