@@ -546,11 +546,12 @@ setInterval(()=>{renderTop();renderDashboard()},30000);
 <script type="module">import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics.js";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, doc, setDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const status=document.getElementById('cloudStatus');
 const setCloudStatus=message=>{if(status)status.textContent=message};
 const revealPage=()=>document.documentElement.classList.remove('auth-check');
 const PHONE_DOMAIN='tsydiary.web.app'; // must match login.html
+const ADMIN_EMAIL='subash.admin@tsydiary.web.app'; // must match admin.html and firestore.rules
 const TSY_KEYS=['tsy_setup_skipped','tsy_rides','tsy_customers','tsy_vehicle_expenses','tsy_vehicles','tsy_fuel_settings','tsy_shop_sales','tsy_shop_expenses','tsy_profile','tsy_last_backup'];
 try {
   const firebaseConfig={apiKey:"AIzaSyCdIh1NfeUqovLRhynUniVS6OWDvFsX9Y4",authDomain:"tsydiary.firebaseapp.com",projectId:"tsydiary",storageBucket:"tsydiary.firebasestorage.app",messagingSenderId:"1043270685414",appId:"1:1043270685414:web:5e9ad2ec11655ebce52127",measurementId:"G-EV0TSFPQEN"};
@@ -558,7 +559,20 @@ try {
   isSupported().then(ok=>{if(ok)getAnalytics(app)}).catch(error=>console.info('Firebase Analytics unavailable; diary sync can still work.',error));
 
   const auth=getAuth(app),db=getFirestore(app);
-  let uid=null,writeTimer=null,unsubscribeSnapshot=null,leaving=false,askedSetup=false;
+  let uid=null,writeTimer=null,unsubscribeSnapshot=null,leaving=false,askedSetup=false,currentUser=null;
+  // Customer directory for the admin panel (customers/{uid}): profile + summary totals.
+  const saveDirectory=(data,isLogin)=>{
+    if(!uid||!currentUser)return;
+    const d=data||{},p=d.profile||{},rides=Array.isArray(d.rides)?d.rides:[],exps=Array.isArray(d.expenses)?d.expenses:[];
+    const n=v=>Number(v)||0,revenue=rides.reduce((s,r)=>s+n(r.amount),0);
+    const expense=rides.reduce((s,r)=>s+n(r.fuelCost)+n(r.otherExpense),0)+exps.reduce((s,x)=>s+n(x.amount),0);
+    const lastTripDate=rides.reduce((m,r)=>(r.date||'')>m?r.date:m,'');
+    const entry={uid,name:String(p.firstName||currentUser.displayName||''),phone:String(p.phone||''),email:String(p.email||''),
+      authMethod:window.tsyAuthMethod||'',joinedAt:currentUser.metadata?.creationTime?new Date(currentUser.metadata.creationTime).toISOString():'',
+      lastActive:serverTimestamp(),stats:{trips:rides.length,revenue,expense,profit:revenue-expense,lastTripDate}};
+    if(isLogin)entry.lastLogin=serverTimestamp();
+    setDoc(doc(db,'customers',uid),entry,{merge:true}).catch(error=>console.error('Customer directory update failed:',error));
+  };
   window.tsyLogout=async()=>{
     if(!confirm('Log out of TSY Diary on this device?'))return;
     try {
@@ -584,6 +598,7 @@ try {
     writeTimer=setTimeout(async()=>{
       try {
         await setDoc(doc(db,'users',uid,'appData','vehicleDiary'),data);
+        saveDirectory(data,false);
         setCloudStatus('Cloud synced');
       } catch(error) {
         console.error('Firebase cloud save failed:',error);
@@ -609,7 +624,8 @@ try {
     if(leaving)return;
     // Only real accounts may open the diary; everyone else goes to the login page.
     if(!user||user.isAnonymous){uid=null;location.replace('login.html');return;}
-    uid=user.uid;
+    if(user.email===ADMIN_EMAIL){location.replace('admin.html');return;}
+    uid=user.uid;currentUser=user;
     window.tsyAuthMethod=(user.email||'').endsWith('@'+PHONE_DOMAIN)?'phone':((user.providerData[0]&&user.providerData[0].providerId)||'');
     // Keep each account's data separate on shared devices.
     const owner=localStorage.getItem('tsy_owner_uid');
@@ -632,12 +648,14 @@ try {
         if(cloudData.profile)localStorage.setItem('tsy_profile',JSON.stringify(cloudData.profile));
         const filled=fillProfileFromAccount(user);
         window.tsyLoadCloudData?.(localData());
+        if(!askedSetup)saveDirectory(localData(),true);
         if(filled)window.tsyCloudSave(localData());
         setCloudStatus('Firebase cloud connected');
         if(!askedSetup){askedSetup=true;window.tsyMaybeAskSetup?.();}
       } else {
         window.tsyLoadCloudData?.(localData());
         window.tsyCloudSave(localData());
+        saveDirectory(localData(),true);
         setCloudStatus('Cloud ready — saving this diary');
         if(!askedSetup){askedSetup=true;window.tsyMaybeAskSetup?.();}
       }
