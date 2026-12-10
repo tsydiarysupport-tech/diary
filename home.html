@@ -8,6 +8,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101b2d">
 <title>TSY Diary | Vehicle Business Manager</title>
+<meta name="description" content="Your TSY Diary dashboard: trips, fuel cost, expenses, shop sales and daily profit for your vehicle business.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="application-name" content="TSY Diary">
+<meta name="apple-mobile-web-app-title" content="TSY Diary">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
+<link rel="icon" type="image/png" sizes="96x96" href="favicon-96.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
 <style>html.auth-check body{visibility:hidden}</style>
 <script>document.documentElement.classList.add('auth-check');setTimeout(function(){document.documentElement.classList.remove('auth-check')},8000);</script>
 <style>
@@ -172,7 +184,7 @@ body.modal-open{overflow:hidden}
 <body>
 <div class="layout">
 <aside class="sidebar" id="sidebar">
-  <div class="brand sidebar-brand"><div class="brand-logo"><img src="logo.jpeg" alt="TSY" onerror="const p=this.parentElement;if(p){p.textContent='TSY'}"></div><div><div class="brand-name">TSY Diary</div><span class="brand-sub">Vehicle & Shop Manager</span></div></div>
+  <div class="brand sidebar-brand"><div class="brand-logo"><img src="logo.png" alt="TSY" onerror="const p=this.parentElement;if(p){p.textContent='TSY'}"></div><div><div class="brand-name">TSY Diary</div><span class="brand-sub">Vehicle & Shop Manager</span></div></div>
   <button class="nav-btn sidebar-back" id="backHomeBtn" type="button">← <span>Back to Home</span></button>
   <div class="sidebar-revenue">
     <button class="sidebar-revenue-card revenue-link" id="todayRevenueBtn" type="button"><span>Today Revenue</span><strong id="sideTodayRevenue">₹0</strong></button>
@@ -192,7 +204,7 @@ body.modal-open{overflow:hidden}
 <main class="main">
 <header class="topbar">
   <button class="btn btn-outline top-home-back" id="topHomeBack" type="button" hidden>← Home</button>
-  <div class="brand"><div class="brand-logo"><img src="logo.jpeg" alt="TSY" onerror="const p=this.parentElement;if(p){p.textContent='TSY'}"></div><div><div class="brand-name">TSY Diary</div><span class="brand-sub">Vehicle & Shop Manager</span></div></div>
+  <div class="brand"><div class="brand-logo"><img src="logo.png" alt="TSY" onerror="const p=this.parentElement;if(p){p.textContent='TSY'}"></div><div><div class="brand-name">TSY Diary</div><span class="brand-sub">Vehicle & Shop Manager</span></div></div>
   <span id="pageTitle" class="page-title-hidden">Dashboard</span>
   <button class="menu-toggle" id="menuToggle" aria-label="Open sidebar">☰</button>
 </header>
@@ -403,7 +415,7 @@ function selectedBillRides(range=filterBillRange()){
 function makeBillPages(range=filterBillRange()){
  const list=selectedBillRides(range),chunks=[];for(let i=0;i<list.length;i+=10)chunks.push(list.slice(i,i+10));if(!chunks.length)chunks.push([]);
  const totFare=sum(list,'amount'),totCost=list.reduce((s,r)=>s+num(r.fuelCost)+num(r.otherExpense),0),totKm=list.reduce((s,r)=>s+num(r.distance),0);
- return chunks.map((chunk,index)=>`<section class="bill-page"><header class="bill-header"><img class="bill-logo" src="logo.jpeg" alt="TSY Diary logo"><div><div class="bill-brand">TSY Diary</div><div class="bill-subtitle">VEHICLE TRIP STATEMENT</div></div></header><div class="bill-meta"><span><b>Period:</b> ${safe(range.label)}</span><span><b>Trips:</b> ${list.length} · <b>Page:</b> ${index+1} / ${chunks.length}</span></div>${chunk.map((r,i)=>{const cost=num(r.fuelCost)+num(r.otherExpense),profit=num(r.amount)-cost;return `<article class="bill-trip"><div class="bill-trip-top"><b>TRIP ${index*10+i+1}</b><span>${safe(r.date?prettyDay(r.date):'')} · ${safe(formatTime(r.time))}</span></div><div class="bill-route">${safe(r.pickup||'Pickup')} &nbsp; → &nbsp; ${safe(r.drop||'Drop')}</div><div class="bill-trip-grid"><div><small>Distance</small><b>${num(r.distance).toFixed(1)} KM</b></div><div><small>Pickup / Drop KM</small><b>${num(r.pickupKm)} / ${num(r.dropKm)}</b></div><div><small>Trip Fare</small><b>${money(r.amount)}</b></div><div><small>Fuel + Other</small><b>${money(cost)}</b></div><div><small>Net Profit</small><b>${money(profit)}</b></div></div></article>`}).join('')}${index===chunks.length-1?`<div class="bill-total"><div><small>Total Distance</small><b>${totKm.toFixed(1)} KM</b></div><div><small>Total Fare</small><b>${money(totFare)}</b></div><div><small>Total Fuel + Other</small><b>${money(totCost)}</b></div><div><small>Total Net Profit</small><b>${money(totFare-totCost)}</b></div></div>`:''}<footer class="bill-footer"><div class="bill-enquiry">For more enquiry: <b>tsydiarysupport@gmail.com</b></div><div class="bill-copy">© ${new Date().getFullYear()} TSY Diary. All rights reserved. · Generated ${safe(prettyDay(today()))} · Page ${index+1} of ${chunks.length}</div></footer></section>`).join('');
+ return chunks.map((chunk,index)=>`<section class="bill-page"><header class="bill-header"><img class="bill-logo" src="logo.png" alt="TSY Diary logo"><div><div class="bill-brand">TSY Diary</div><div class="bill-subtitle">VEHICLE TRIP STATEMENT</div></div></header><div class="bill-meta"><span><b>Period:</b> ${safe(range.label)}</span><span><b>Trips:</b> ${list.length} · <b>Page:</b> ${index+1} / ${chunks.length}</span></div>${chunk.map((r,i)=>{const cost=num(r.fuelCost)+num(r.otherExpense),profit=num(r.amount)-cost;return `<article class="bill-trip"><div class="bill-trip-top"><b>TRIP ${index*10+i+1}</b><span>${safe(r.date?prettyDay(r.date):'')} · ${safe(formatTime(r.time))}</span></div><div class="bill-route">${safe(r.pickup||'Pickup')} &nbsp; → &nbsp; ${safe(r.drop||'Drop')}</div><div class="bill-trip-grid"><div><small>Distance</small><b>${num(r.distance).toFixed(1)} KM</b></div><div><small>Pickup / Drop KM</small><b>${num(r.pickupKm)} / ${num(r.dropKm)}</b></div><div><small>Trip Fare</small><b>${money(r.amount)}</b></div><div><small>Fuel + Other</small><b>${money(cost)}</b></div><div><small>Net Profit</small><b>${money(profit)}</b></div></div></article>`}).join('')}${index===chunks.length-1?`<div class="bill-total"><div><small>Total Distance</small><b>${totKm.toFixed(1)} KM</b></div><div><small>Total Fare</small><b>${money(totFare)}</b></div><div><small>Total Fuel + Other</small><b>${money(totCost)}</b></div><div><small>Total Net Profit</small><b>${money(totFare-totCost)}</b></div></div>`:''}<footer class="bill-footer"><div class="bill-enquiry">For more enquiry: <b>tsydiarysupport@gmail.com</b></div><div class="bill-copy">© ${new Date().getFullYear()} TSY Diary. All rights reserved. · Generated ${safe(prettyDay(today()))} · Page ${index+1} of ${chunks.length}</div></footer></section>`).join('');
 }
 async function downloadBill(range){
  if(!selectedBillRides(range).length){toast('No trips found for '+range.label);return}
@@ -579,7 +591,7 @@ try {
       leaving=true;clearTimeout(writeTimer);
       if(unsubscribeSnapshot)unsubscribeSnapshot();
       await signOut(auth);
-      location.replace('index.html');
+      location.replace('login.html');
     } catch(error) { leaving=false;console.error('Firebase sign-out failed:',error);alert('Could not log out. Please try again.'); }
   };
 

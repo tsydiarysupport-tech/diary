@@ -5,7 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1424">
 <title>Super Admin | TSY Diary</title>
-<link rel="icon" href="logo.jpeg">
+<meta name="description" content="TSY Diary super admin panel.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
+<link rel="icon" type="image/png" sizes="96x96" href="favicon-96.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
 :root{
@@ -273,31 +282,10 @@ button{cursor:pointer;border:0;background:none}
 </head>
 <body>
 
-<!-- LOGIN -->
-<section id="loginView" class="hidden">
-  <form class="login-card" id="loginForm" autocomplete="off">
-    <div class="brand-badge"><img src="logo.jpeg" alt="TSY"><div><b>TSY Diary</b><span>Super Admin</span></div></div>
-    <h1>Welcome back</h1>
-    <p class="sub">Sign in to manage every customer, trip and profit report.</p>
-    <label class="field"><span>Admin ID</span>
-      <div class="input-wrap"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
-      <input id="adminId" placeholder="Enter admin ID" autocapitalize="none" spellcheck="false" required></div>
-    </label>
-    <label class="field"><span>Password</span>
-      <div class="input-wrap"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-      <input id="adminPass" type="password" placeholder="Enter password" inputmode="numeric" required>
-      <button type="button" class="eye" id="eyeBtn" aria-label="Show password"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
-    </label>
-    <button class="btn-gold" id="loginBtn" type="submit">Enter Admin Panel</button>
-    <div class="login-err" id="loginErr"></div>
-    <div class="login-foot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/></svg>Restricted area · Authorised admin only</div>
-  </form>
-</section>
-
 <!-- APP -->
 <div id="appView" class="hidden">
   <aside class="sidebar">
-    <div class="brand-badge"><img src="logo.jpeg" alt="TSY"><div><b>TSY Diary</b><span>Super Admin</span></div></div>
+    <div class="brand-badge"><img src="logo.png" alt="TSY"><div><b>TSY Diary</b><span>Super Admin</span></div></div>
     <div class="nav-label">Menu</div>
     <button class="nav-item active" id="navCustomers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-5-6.7"/></svg>Customers<span class="pill" id="navCount">0</span></button>
     <div class="side-foot">
@@ -307,7 +295,7 @@ button{cursor:pointer;border:0;background:none}
   </aside>
 
   <header class="topbar">
-    <div class="brand-badge"><img src="logo.jpeg" alt="TSY"><div><b>TSY Diary</b><span>Super Admin</span></div></div>
+    <div class="brand-badge"><img src="logo.png" alt="TSY"><div><b>TSY Diary</b><span>Super Admin</span></div></div>
     <button class="icon-btn" data-logout aria-label="Log out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
   </header>
 
@@ -398,15 +386,13 @@ button{cursor:pointer;border:0;background:none}
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, collection, collectionGroup, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-// ---- Admin credentials (simple check, as requested) ----
-const ADMIN_ID='subash', ADMIN_PASS='6869';
+// Admin signs in from login.html (ID subash + password); it opens this page.
 // Firestore needs a signed-in identity to read other customers' data under the security rules.
 // This hidden admin account is separate from customer logins and must match firestore.rules.
 const ADMIN_EMAIL='subash.admin@tsydiary.web.app';
-const fbPass=p=>'TSY-admin-'+p; // Firebase requires at least 6 characters
 
 const firebaseConfig={apiKey:"AIzaSyCdIh1NfeUqovLRhynUniVS6OWDvFsX9Y4",authDomain:"tsydiary.firebaseapp.com",projectId:"tsydiary",storageBucket:"tsydiary.firebasestorage.app",messagingSenderId:"1043270685414",appId:"1:1043270685414:web:5e9ad2ec11655ebce52127"};
 // Named app: keeps the admin session separate from a customer session in the same browser.
@@ -432,42 +418,17 @@ const nameOf=c=>c.name||(c.phone?'+91 '+c.phone:'')||c.email||'Unnamed customer'
 
 let customers=[], directory={}, diaries={}, unsubList=null, unsubDiaries=null, unsubDetail=null, current=null, currentData=null, range={from:'',to:'',label:'All time'};
 
-// ---------------- LOGIN ----------------
-$('eyeBtn').onclick=()=>{const i=$('adminPass');i.type=i.type==='password'?'text':'password'};
-const fail=msg=>{$('loginErr').textContent=msg;const c=$('loginForm');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake')};
-$('loginForm').onsubmit=async e=>{
-  e.preventDefault();
-  const id=$('adminId').value.trim().toLowerCase(), pass=$('adminPass').value;
-  $('loginErr').textContent='';
-  if(id!==ADMIN_ID||pass!==ADMIN_PASS){fail('Incorrect admin ID or password. Access denied.');$('adminPass').value='';return}
-  const btn=$('loginBtn');btn.disabled=true;btn.innerHTML='<span class="spinner"></span>Verifying…';
-  try{
-    try{await signInWithEmailAndPassword(auth,ADMIN_EMAIL,fbPass(pass))}
-    catch(err){
-      // First time only: create the hidden admin account.
-      if(err.code==='auth/invalid-credential'||err.code==='auth/user-not-found'||err.code==='auth/invalid-login-credentials'){
-        try{await createUserWithEmailAndPassword(auth,ADMIN_EMAIL,fbPass(pass))}
-        catch(e2){if(e2.code==='auth/email-already-in-use')throw new Error('Admin account password mismatch in Firebase. Reset it in Firebase Console → Authentication.');throw e2}
-      }else throw err;
-    }
-  }catch(err){
-    console.error(err);
-    fail(err.code==='auth/network-request-failed'?'No internet connection. Please try again.':err.code==='auth/operation-not-allowed'?'Enable Email/Password sign-in in Firebase Console.':(err.message||'Could not connect to Firebase.'));
-  }finally{btn.disabled=false;btn.textContent='Enter Admin Panel'}
-};
 document.querySelectorAll('[data-logout]').forEach(b=>b.onclick=async()=>{
   if(!confirm('Log out of the admin panel?'))return;
   if(unsubList)unsubList();if(unsubDiaries)unsubDiaries();if(unsubDetail)unsubDetail();unsubList=unsubDiaries=unsubDetail=null;
-  await signOut(auth);
+  await signOut(auth);location.replace('login.html');
 });
 
 onAuthStateChanged(auth,user=>{
-  if(user&&user.email===ADMIN_EMAIL){$('loginView').classList.add('hidden');$('appView').classList.remove('hidden');startList();route()}
+  if(user&&user.email===ADMIN_EMAIL){$('appView').classList.remove('hidden');startList();route()}
   else{
-    if(user)signOut(auth);
-    $('appView').classList.add('hidden');$('loginView').classList.remove('hidden');$('adminPass').value='';
-    if(unsubList){unsubList();unsubList=null}
-    if(unsubDiaries){unsubDiaries();unsubDiaries=null}
+    // Not signed in as admin: back to the normal login page.
+    (user?signOut(auth):Promise.resolve()).finally(()=>location.replace('login.html'));
   }
 });
 
